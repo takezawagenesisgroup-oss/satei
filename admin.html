@@ -170,6 +170,7 @@
   .gv-i .it{color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}
   .gv-s.p{color:#a07a00}.gv-s.n{color:#3a3f4b}.gv-s.z{color:#9aa1ad}
   .gv-c{font-size:13px;color:#374151;margin-top:4px;line-height:1.6}
+  .gv-c div{margin-top:2px}
   #bdLayer{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column}
   #bdLayer.hidden{display:none}
   .bd-bar{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--navy,#1e2a44);color:#fff}
@@ -1002,7 +1003,9 @@ function givenHtml(p){
   const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
   const ownN=others.filter(x=>x.store===p.store).length, ownAll=(S.overview&&S.overview.people||[]).filter(x=>x.store===p.store&&x.name!==p.name).length;
   const ref=p.bench&&p.bench.allOverall!=null?p.bench.allOverall:null;
+  const cN=g.list.filter(x=>x.c.some(Boolean)).length, cAll=g.list.reduce((a,x)=>a+x.c.filter(Boolean).length,0);
   let h=head+`<div class="gv-sum">評価した人：<b>${others.length}人</b>（自店舗 ${ownN}${ownAll?"/"+ownAll:""}人・他店舗 ${others.length-ownN}人）${g.list.some(x=>x.self)?"＋自己評価":""}
+    <br>コメント：<b>${cN}人に ${cAll}件</b>
     <br>つけた点の平均：<b>${sgn(avg)}</b>${ref!==null?`<span class="small">（全員が受けた評価の平均 ${sgn(ref)}。${avg===null?"":avg-ref>0.5?"甘めにつける傾向":avg-ref<-0.5?"辛めにつける傾向":"ほぼ平均的"}）</span>`:""}</div>`;
   const stores=[...new Set([p.store].concat(STORES))].filter(s=>g.list.some(x=>x.store===s)).concat(g.list.some(x=>!STORES.includes(x.store))?["（名簿にない人）"]:[]);
   h+=stores.map(s=>{
@@ -1010,7 +1013,7 @@ function givenHtml(p){
     return `<details ${s===p.store?"open":""}><summary>${esc(s)}（${rows.length}人）${s===p.store?"<span class=\"small\">｜自店舗</span>":""}</summary>${rows.map(x=>`<div class="gv">
       <div class="gv-n"><b>${esc(x.name)}</b><span class="small">${esc(x.role||"")}</span>${x.self?`<span class="badge ai">本人</span>`:""}</div>
       <div class="gv-r">${x.r.map((v,i)=>`<div class="gv-i"><span class="it" style="background:${ICOLHEX[i]}">${SHORT[i]}</span><span class="gv-s ${v>0?"p":v<0?"n":"z"}">${v===null||v===undefined?"未選択":stars(v)||"－"}</span></div>`).join("")}</div>
-      ${x.c.some(Boolean)?`<div class="gv-c">${x.c.map((t,i)=>t?`<div><span style="color:${ICOLHEX[i]}">●</span> ${esc(t)}</div>`:"").join("")}</div>`:""}
+      ${x.c.some(Boolean)?`<div class="gv-c">${x.c.map((t,i)=>t?`<div><b style="color:${ICOLHEX[i]}">${SHORT[i]}へのコメント：</b>${esc(t)}</div>`:"").join("")}</div>`:`<div class="gv-c small">コメントなし</div>`}
     </div>`).join("")}</details>`;
   }).join("");
   return h;
