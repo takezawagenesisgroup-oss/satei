@@ -258,7 +258,9 @@ $("nameBtn").onclick=()=>{
   if(!name){$("nameErr").textContent="名前を選んでください";return;}
   if(nameState==="paused"){
     busy(b,true,"確認中…");
-    api("resumeSession",PASS,name,$("codeIn").value).then(r=>{busy(b,false,"再開する"); startEval(name,r.draft,r.code);})
+    // 全角の数字や空白が入っても大丈夫なように、数字だけにして送る
+    const code=String($("codeIn").value||"").normalize("NFKC").replace(/[^0-9]/g,"");
+    api("resumeSession",PASS,name,code).then(r=>{busy(b,false,"再開する"); startEval(name,r.draft,r.code);})
       .catch(e=>{busy(b,false,"再開する"); $("nameErr").textContent=e.message||e;});
     return;
   }

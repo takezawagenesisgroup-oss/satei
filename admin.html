@@ -547,7 +547,8 @@ function renderPerson(p){
       <div class="cfg"><span class="st ${st==="提出済"?"done":st==="入力中"?"wip":"none"}" style="font-size:12px;padding:3px 10px">${esc(st)}</span>
       ${st!=="未提出"?`<button class="btn sub" id="ulBtn" type="button">ロック解除（再開パスワードを再発行）</button>
         <button class="btn sub" id="delBtn" type="button" style="color:var(--warn)">この人の入力を削除</button>`:""}</div>
-      <div id="ulMsg" class="small" style="margin-top:6px">${st==="提出済"?"解除すると、提出した内容を下書きに戻して本人が直せるようになります。":st==="入力中"?"本人が再開パスワードを忘れたときに使います。":"まだ入力していません。"}</div></div>`;
+      ${p.status.fails?`<div class="err" style="margin-top:6px">再開パスワードの間違い：${p.status.fails}回${p.status.fails>=(p.status.failMax||5)?"（いま15分ほど入力できない状態です。「ロック解除」を押すと、すぐ入れるようになります）":`（あと${(p.status.failMax||5)-p.status.fails}回で15分止まります）`}</div>`:""}
+      <div id="ulMsg" class="small" style="margin-top:6px">${st==="提出済"?"解除すると、提出した内容を下書きに戻して本人が直せるようになります。":st==="入力中"?"本人が再開パスワードを忘れたときや、間違えて止まったときに使います。":"まだ入力していません。"}</div></div>`;
   }
 
   /* バロメーター */
