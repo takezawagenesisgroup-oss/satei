@@ -70,6 +70,14 @@
   .pzl tr.shopRow td{opacity:1}
   .pzl .btn{white-space:nowrap}
   .pzl td:nth-child(n+3){white-space:nowrap}
+  .yearBtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:18px;padding:6px 14px;font-weight:800;font-size:14px}
+  .yearBtn.past{background:var(--gold);color:var(--night);border-color:var(--gold)}
+  .pastBar{background:#fff3c4;border:1px solid #e2c27a;color:#6b4e00;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+  .yl{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+  .yl .yr{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;cursor:pointer;text-align:left;font-size:15px;font-weight:700;width:100%}
+  .yl .yr.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+  .yl .yr small{font-weight:600;font-size:11px;border-radius:8px;padding:2px 8px;margin-left:auto}
+  .yl .cur{background:#e1f4ea;color:var(--ok)} .yl .old{background:#eee;color:#777}
   .dlgBg{position:fixed;inset:0;background:rgba(10,20,15,.55);z-index:95;display:flex;align-items:center;justify-content:center;padding:16px}
   .dlg{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:18px;border-top:5px solid var(--red);box-shadow:0 10px 30px rgba(0,0,0,.3)}
   .dlg h3{margin:0 0 8px;font-size:16px}
@@ -125,7 +133,7 @@
 </style>
 </head>
 <body>
-<header><h1>🎄 クリスマスプレゼント 集計</h1><a id="adminLink2" target="_top" href="#" style="color:#fff;font-size:12px;opacity:.8">申請画面へ</a><select id="yearSel" class="hidden"></select>
+<header><h1>🎄 クリスマスプレゼント 集計</h1><a id="adminLink2" target="_top" href="#" style="color:#fff;font-size:12px;opacity:.8">申請画面へ</a><button id="yearBtn" class="hidden yearBtn" title="タップで年度を選ぶ"></button>
   <span id="meBox" class="hidden" style="font-size:12px;opacity:.9"><span id="meName"></span>
     <button class="btn s" id="printBtn" style="margin-left:6px">🖨 印刷（総務へ引継ぎ）</button>
     <button class="btn s sub" id="logoutBtn" style="margin-left:4px">ログアウト</button></span></header>
@@ -147,6 +155,7 @@
   </div>
 
   <div id="app" class="hidden">
+    <div id="pastBar"></div>
     <div class="cards" id="cards"></div>
 
     <div class="tabs rtabs" id="rtabs">
@@ -282,7 +291,7 @@ function setupGoogle(cid){
   sc.onerror=()=>{$("loginErr").textContent="Googleのログイン部品を読み込めませんでした。電波の良いところで開き直してください"};document.head.appendChild(sc);
 }
 api("xmasAuthConfig").then(c=>setupGoogle(c.googleClientId)).catch(()=>{$("pwBox").open=true});
-$("logoutBtn").onclick=()=>{api("xmasLogout",PW).catch(()=>{});PW="";ME=null;D=null;$("app").classList.add("hidden");$("meBox").classList.add("hidden");$("yearSel").classList.add("hidden");$("login").classList.remove("hidden");$("pw").value="";};
+$("logoutBtn").onclick=()=>{api("xmasLogout",PW).catch(()=>{});PW="";ME=null;D=null;$("app").classList.add("hidden");$("meBox").classList.add("hidden");$("yearBtn").classList.add("hidden");$("login").classList.remove("hidden");$("pw").value="";};
 
 /* ---------- 印刷（総務への引継ぎ用） ----------
    ①発注表（第1希望・お店ごと・店舗別の数）②予備（第2希望）③受け渡し表（個人別・受取チェック欄）④未申請の人 */
@@ -335,8 +344,14 @@ $("accTbl").onclick=async e=>{const b=e.target.closest("[data-rm]");if(!b)return
   api("xmasRemoveUser",PW,b.dataset.rm).then(r=>{drawUsers(r);toast("削除しました")}).catch(e=>toast(errMsg(e)))};
 function load(year){
   return api("xmasAdmin",PW,year||"").then(d=>{D=d;if(d.stores)STORES=d.stores;$("login").classList.add("hidden");$("app").classList.remove("hidden");
-    $("yearSel").classList.remove("hidden");
-    $("yearSel").innerHTML=d.years.map(y=>`<option ${y===d.year?"selected":""}>${esc(y)}</option>`).join("");
+    $("yearBtn").classList.remove("hidden");
+    $("yearBtn").textContent=`📅 ${d.year}年度 ▼`; $("yearBtn").classList.toggle("past",!d.isCurrent);
+    $("pastBar").innerHTML=d.isCurrent?"":`<div class="pastBar">📖 <b>${esc(d.year)}年度</b>を見ています（見るだけ。申請の受付中は ${esc(d.current||"")}年度）
+      <button class="btn s" id="backCur">今の年度に戻る</button>${!ME||ME.role==="オーナー"?`<button class="btn s sub" id="makeCur">この年度を受付中に戻す</button>`:""}</div>`;
+    if($("backCur")) $("backCur").onclick=()=>load(d.current);
+    if($("makeCur")) $("makeCur").onclick=async()=>{
+      if(!await ask({title:`${d.year}年度を受付中に戻しますか？`,msg:`スタッフの申請画面が ${d.year}年度 に戻ります。${d.current}年度 の内容は消えません。`,ok:"戻す"}))return;
+      api("xmasNewYear",PW,d.year).then(r=>{toast(`${r.year}年度を受付中にしました`);load(r.year)}).catch(e=>toast(errMsg(e)))};
     $("dl").value=d.open.deadline||"";
     ["dlBtn","newYearBtn"].forEach(id=>$(id).disabled=!d.isCurrent);
     setIntroForm(d.intro);
@@ -344,7 +359,28 @@ function load(year){
     loadUsers();
     draw()}).catch(e=>{toast(errMsg(e))});
 }
-$("yearSel").onchange=e=>load(e.target.value);
+/* ---------- 年度：タップで選ぶ（過去の年度を見る）・次の年度へ進む ---------- */
+$("yearBtn").onclick=yearPicker;
+function yearPicker(){
+  const cur=D.current||D.year, owner=!ME||ME.role==="オーナー", next=String(Number(cur)+1);
+  const bg=document.createElement("div"); bg.className="dlgBg";
+  bg.innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><h3>年度をえらぶ</h3><p>タップすると、その年度の申請・集計を見られます。</p>
+    <div class="yl">${D.years.slice().reverse().map(y=>`<button class="yr ${y===D.year?"on":""}" data-y="${esc(y)}">${esc(y)}年度<small class="${y===cur?"cur":"old"}">${y===cur?"受付中":"見るだけ"}</small></button>`).join("")}</div>
+    ${owner?`<button class="btn ok" data-a="next" style="width:100%;margin-top:4px">＋ 次の年度（${next}年度）へ進む</button>`:""}
+    <div class="row" style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn sub" data-a="no">閉じる</button></div></div>`;
+  document.body.appendChild(bg);
+  bg.onclick=async e=>{
+    if(e.target===bg||e.target.dataset.a==="no"){bg.remove();return}
+    const yb=e.target.closest("[data-y]"); if(yb){bg.remove();load(yb.dataset.y);return}
+    if(e.target.dataset.a==="next"){bg.remove();goNextYear(next)}
+  };
+}
+async function goNextYear(y){
+  const cur=D.current||D.year;
+  const ok=await ask({title:`${y}年度に進みますか？`,msg:`・申請の受付が ${y}年度 に切り替わります（スタッフの画面も ${y}年度 になります）\n・景品リストは ${cur}年度 の分をコピーします（金額・写真はあとで直せます）\n・名簿・予算の決まり・メッセージはそのまま。予算の上乗せと締切日は新しく決めます\n・${cur}年度 の申請・集計は消えません。年度ボタンからいつでも見返せます\n・間違えたときは、年度ボタンで ${cur}年度 を選ぶと出る「この年度を受付中に戻す」で戻せます`,ok:`${y}年度に進む`});
+  if(!ok) return;
+  api("xmasNewYear",PW,y).then(r=>{toast(`${r.year}年度を始めました。景品の金額・写真と締切日を確認してください`);load(r.year)}).catch(e=>toast(errMsg(e)));
+}
 
 /* ---------- 集計 ---------- */
 const sum=list=>(list||[]).reduce((a,i)=>a+i.price*i.qty,0);
@@ -579,8 +615,7 @@ $("rdOut").addEventListener("change",e=>{const t=e.target;if(t.dataset.f==="on"|
 
 $("dlBtn").onclick=()=>api("xmasSetDeadline",PW,$("dl").value).then(o=>{toast(o.deadline?`締切を ${o.label} にしました`:"締切なしにしました");D.open=o}).catch(e=>toast(errMsg(e)));
 $("expBtn").onclick=()=>api("xmasExport",PW,D.year).then(r=>toast(`「${r.sheet}」シートに書き出しました`)).catch(e=>toast(errMsg(e)));
-$("newYearBtn").onclick=async()=>{const r=await ask({title:"新しい年度を始める",msg:"景品リストは今年の分がコピーされます。",fields:[{id:"y",label:"新しい年度（西暦4桁）",value:String(Number(D.year)+1),type:"number"}],ok:"始める"});
-  if(!r||!r.y)return; const y=r.y; api("xmasNewYear",PW,y).then(r=>{toast(`${r.year}年度を始めました。X'mas景品シートで金額・写真を直してください`);load(r.year)}).catch(e=>toast(errMsg(e)))};
+$("newYearBtn").onclick=()=>goNextYear(String(Number(D.current||D.year)+1));
 
 
 /* ===== 最初のメッセージを流す（xmas.html と xmas_admin.html で同じ） =====
@@ -631,7 +666,7 @@ const DEMO=(()=>{
     const role=roles[i]||"キャスト",budget=role==="店長"?9000:/主任|社員/.test(role)?6000:3000,r=rnd();
     const status=r<.7?"申請済":r<.85?"入力中":"未申請";
     people.push({store:s,name:`${s.slice(0,2)}スタッフ${String(i+1).padStart(2,"0")}`,role,base:budget,adj:0,adjMemo:"",budget,status,at:"",picks:status==="申請済"?{1:pick(budget),2:pick(budget)}:null})}});
-  let deadline="", aiReady=false;
+  let deadline="", aiReady=false, cur="2026"; const years=["2025","2026"];
   const users=[{email:"owner@example.com",name:"試作のオーナー",role:"オーナー",at:"",last:""}];
   const intro={text:"現場でお客様に\n笑顔で接する皆さんに\n島崎サンタさんからの\n素敵なクリスマスプレゼント🎁",effect:"mist",sec:5,image:""};
   return {
@@ -643,12 +678,12 @@ const DEMO=(()=>{
     xmasAddUser:(t,c)=>{if(users.some(u=>u.email===c.email))throw new Error("すでに登録されています");users.push({email:c.email,name:c.name,role:c.role,at:"",last:""});return{me:{email:"owner@example.com",role:"オーナー"},users}},
     xmasRemoveUser:(t,e)=>{const i=users.findIndex(u=>u.email===e);users.splice(i,1);return{me:{email:"owner@example.com",role:"オーナー"},users}},
     xmasSetIntro:(pw,c)=>{if(c.image!==null)intro.image=c.image;Object.assign(intro,{text:c.text,effect:c.effect,sec:c.sec});return Object.assign({},intro)},
-    xmasAdmin:(pw,y)=>({aiReady,intro:Object.assign({},intro),year:y||"2026",years:["2025","2026"],isCurrent:(y||"2026")==="2026",open:{closed:false,deadline,label:deadline?deadline+" 23:59":""},
-      people:(y==="2025")?[]:people,prizes:P}),
+    xmasAdmin:(pw,y)=>({aiReady,intro:Object.assign({},intro),year:y||cur,current:cur,years:years.slice(),isCurrent:(y||cur)===cur,open:{closed:false,deadline,label:deadline?deadline+" 23:59":""},
+      people:((y||cur)==="2026")?people:[],prizes:P}),
     xmasUnlock:()=>({code:String(1000+Math.floor(Math.random()*9000))}),
     xmasSetDeadline:(pw,s)=>{deadline=s;return{closed:false,deadline:s,label:s?s+" 23:59":""}},
     xmasExport:()=>({sheet:"X'mas集計_2026"}),
-    xmasNewYear:(pw,y)=>({year:y}),
+    xmasNewYear:(pw,y)=>{if(!years.includes(y))years.push(y);years.sort();cur=y;return{year:y}},
     xmasSetAdjust:(pw,n,v,memo)=>{const p=people.find(x=>x.name===n);p.adj=v;p.adjMemo=memo;p.budget=p.base+v;return{budget:p.budget}},
     xmasReadFlyer:()=>({shop:"（デモ）ろまん亭",items:[
       {cat:"ケーキ",name:"ショコラ 4.5号",price:3600,note:"",box:[.02,.18,.36,.45]},
