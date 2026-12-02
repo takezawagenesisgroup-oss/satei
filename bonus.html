@@ -530,15 +530,21 @@ function storeColor(store){
 }
 
 
+// 夏・冬に加えて特別賞与（2027特別、2027特別2）も時期として扱う
 function parsePeriod(label){
-  const m = /^(\d{4})(夏|冬)$/.exec((label||'').trim());
+  const m = /^(\d{4})(夏|冬|特別\d*)$/.exec((label||'').trim());
   if(!m) return null;
   return { year: parseInt(m[1],10), season: m[2] };
 }
 function formatPeriod(y,s){ return `${y}${s}`; }
+function isSpecial(label){ const p = parsePeriod(label); return !!(p && p.season.indexOf('特別') === 0); }
 function nextPeriod(label){
   const p = parsePeriod(label);
   if(!p) return label;
+  if(isSpecial(label)){ // 特別賞与の次は、その前の夏・冬の次
+    const reg = APP_DATA.periods.filter(x => parsePeriod(x) && !isSpecial(x));
+    return reg.length ? nextPeriod(reg[reg.length-1]) : label;
+  }
   return p.season === '夏' ? formatPeriod(p.year, '冬') : formatPeriod(p.year+1, '夏');
 }
 function priorYearSame(label){
@@ -553,6 +559,11 @@ function priorYearSame(label){
 function prevPeriod(label){
   const p = parsePeriod(label);
   if(!p) return null;
+  if(isSpecial(label)){ // 特別賞与の「前回」は、すぐ前にある夏・冬
+    const i = APP_DATA.periods.indexOf(label), list = i >= 0 ? APP_DATA.periods.slice(0, i) : APP_DATA.periods;
+    const reg = list.filter(x => parsePeriod(x) && !isSpecial(x));
+    return reg.length ? reg[reg.length-1] : null;
+  }
   return p.season === '夏' ? formatPeriod(p.year-1, '冬') : formatPeriod(p.year, '夏');
 }
 function roleRank(role){
@@ -1038,7 +1049,7 @@ function renderTrendChart(stats){
 function personTrendSvg(row){
   const person = row.person;
   const periods = isHistorical(currentPeriod) ? [...APP_DATA.periods] : [...APP_DATA.periods, currentPeriod];
-  const years = [...new Set(periods.map(p => parsePeriod(p).year))].sort((a,b) => a - b);
+  const years = [...new Set(periods.map(p => parsePeriod(p)).filter(Boolean).map(p => p.year))].sort((a,b) => a - b);
   function valueFor(year, season){
     const label = formatPeriod(year, season);
     if(label === currentPeriod && !isHistorical(label)) return row.input;

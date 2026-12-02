@@ -162,6 +162,10 @@
   .rp-head .small{margin-left:auto}
   #poster{display:none}
   .chk div{margin:4px 0;line-height:1.5}
+  #perLayer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:60px 14px}
+  #perLayer.hidden{display:none}
+  .per-box{background:#fff;border-radius:14px;padding:18px;max-width:440px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  #perAdd{padding:4px 12px;font-size:18px;line-height:1}
   .gv-sum{background:#f6f7fb;border-radius:10px;padding:10px 12px;margin-bottom:8px;line-height:1.7;font-size:14px}
   .gv{border-top:1px solid #e5e7eb;padding:8px 0}
   .gv-n{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -220,9 +224,20 @@
   <button class="back hidden" id="backBtn" type="button">‹ 一覧</button>
   <div class="t" id="hTitle">賞与査定 管理画面</div>
   <select id="periodSel"></select>
+  <button class="back hidden" id="perAdd" type="button" title="新しい査定期を始める" aria-label="新しい査定期を始める">＋</button>
   <button class="back" id="acctBtn" type="button">アカウント</button>
 </header>
 <div id="poster"></div>
+<!-- 新しい査定期を始める（オーナー。査定期の選択の「＋」から） -->
+<div id="perLayer" class="hidden"><div class="per-box">
+  <h3 style="margin-top:0">新しい査定期を始める</h3>
+  <div class="two"><div><label class="f">年</label><select class="in" id="perYear"></select></div>
+  <div><label class="f">種類</label><select class="in" id="perKind"><option value="夏">夏（夏季賞与）</option><option value="冬">冬（冬季賞与）</option><option value="特別">特別賞与</option></select></div></div>
+  <div class="small" id="perPreview" style="margin-top:10px"></div>
+  <div class="small" style="margin-top:8px;line-height:1.7">・入力フォームはこの査定期に切り替わります。前の査定期のデータはそのまま残り、上の選択から見られます<br>・切り替えた直後は受付を閉じています。「受付設定」で<b>合言葉と受付期間</b>を決めて保存すると入力できるようになります<br>・スプレッドシートと賞与ダッシュボードの準備は自動で行います</div>
+  <div class="cfg" style="margin-top:12px"><button class="btn sub" id="perCancel" type="button">やめる</button><button class="btn" id="perGo" type="button">この査定期を始める</button></div>
+  <div class="err" id="perErr"></div>
+</div></div>
 <!-- 賞与ダッシュボード（bonus.html）を管理画面の上に重ねて開く。ログイン券は postMessage で渡す（端末には保存しない） -->
 <div id="bdLayer" class="hidden"><div class="bd-bar"><button class="back" id="bdClose" type="button">‹ 管理画面に戻る</button><b>賞与ダッシュボード</b></div><iframe id="bdFrame" title="賞与ダッシュボード"></iframe></div>
 <div class="wrap" id="app">
@@ -328,6 +343,7 @@ if(LIVE) api("adminAuthConfig").then(c=>{AUTH=c;applyAuth();}).catch(()=>{});
 function afterLogin(r){
   TOKEN=r.token; ME=r.me; S.period=r.period; S.periods=r.periods; S.person=null;
   $("hdr").classList.remove("hidden");
+  $("perAdd").classList.toggle("hidden",!(ME&&ME.role==="オーナー"));
   fillPeriods(); loadOverview();
 }
 function login(){
@@ -345,6 +361,7 @@ function showLogin(msg){
   // 賞与ダッシュボードの中身（金額）も消す
   const bf=$("bdFrame"); if(bf&&bf.getAttribute("src")){ const nf=bf.cloneNode(false); nf.removeAttribute("src"); bf.replaceWith(nf); }
   $("bdLayer").classList.add("hidden"); document.body.style.overflow="";
+  $("perAdd").classList.add("hidden"); $("perLayer").classList.add("hidden");
   $("hdr").classList.add("hidden"); $("app").innerHTML=LOGIN_HTML; bindLogin();
   if(msg) $("loginErr").textContent=msg;
 }
@@ -501,6 +518,31 @@ window.addEventListener("message",e=>{
   if(m.type==="bd-ready") f.contentWindow.postMessage({type:"bd-token",token:TOKEN},/^https?:/.test(location.origin)?location.origin:"*");
   if(m.type==="bd-expired"){ $("bdLayer").classList.add("hidden"); document.body.style.overflow=""; showLogin("ログインの有効期限が切れました。もう一度ログインしてください。"); }
 });
+
+/* 新しい査定期を始める（オーナー） */
+function perName(y,k){return k==="特別"?`${y}年 特別賞与`:`${y}年${k}季`;}
+function openPerAdd(){
+  // 今の査定期の次をすすめる（2026年冬季 → 2027年 夏）
+  const cur=(S.periods[S.periods.length-1]||""), m=cur.match(/(\d{4})\D*?(夏|冬)/), now=new Date().getFullYear();
+  let y=m?+m[1]:now, k="夏"; if(m){ if(m[2]==="夏") k="冬"; else { y++; k="夏"; } }
+  $("perYear").innerHTML=[now-1,now,now+1,now+2].concat(y>now+2?[y]:[]).map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("");
+  $("perKind").value=k; $("perErr").textContent=""; $("perGo").disabled=false;
+  const pv=()=>{$("perPreview").innerHTML=`新しい査定期：<b>${esc(perName($("perYear").value,$("perKind").value))}</b>${$("perKind").value==="特別"?"（同じ年に2回目なら「特別賞与2」になります）":""}`;};
+  $("perYear").onchange=$("perKind").onchange=pv; pv();
+  $("perLayer").classList.remove("hidden");
+}
+$("perAdd").onclick=openPerAdd;
+$("perCancel").onclick=()=>$("perLayer").classList.add("hidden");
+$("perGo").onclick=()=>{
+  const y=$("perYear").value,k=$("perKind").value;
+  if(!confirm(`「${perName(y,k)}」を始めます。入力フォームはこの査定期に切り替わります（前の査定期のデータは消えません）。よろしいですか？`)) return;
+  $("perGo").disabled=true; $("perErr").textContent="準備しています…";
+  api("adminCreatePeriod",{year:+y,kind:k}).then(r=>{
+    $("perLayer").classList.add("hidden");
+    S.period=r.period; S.periods=r.periods; S.person=null; fillPeriods(); loadOverview();
+    alert(`「${r.period}」を始めました。\n\n次に、一覧の下の「受付設定」で合言葉と受付期間を決めて保存してください（保存するまで入力はできません）。${r.bonus?"\n\n"+r.bonus:""}`);
+  }).catch(e=>{$("perGo").disabled=false;$("perErr").textContent=e.message||e;});
+};
 
 /* 試験運転・動作チェック（オーナー） */
 function bindTrial(){
@@ -1210,6 +1252,9 @@ const DEMO=(()=>{
       users.push({email,name:String(c.name||"").trim(),role:c.role==="オーナー"?"オーナー":"閲覧者",at:"たった今",last:""});return{email,password:"demo2345pw"}},
     adminRemoveUser:(email)=>{users=users.filter(u=>u.email!==email);return{ok:true}},
     adminResetUserPassword:(email)=>({email,password:"demo6789pw"}),
+    adminCreatePeriod:(c)=>{const name=c.kind==="特別"?`${c.year}年 特別賞与`:`${c.year}年${c.kind}季`;
+      if(periods.includes(name)&&c.kind!=="特別")throw new Error("「"+name+"」はすでにあります");periods.push(name);
+      return{period:name,prev:periods[periods.length-2],periods:periods.slice(),bonus:"（デモ）賞与ダッシュボードに列を足しました",open:{state:"before",from:"",to:""}}},
     adminTrial:(action)=>{
       if(action==="check") return {result:[{level:"ok",label:"名簿",msg:"52人（デモ）"},{level:"warn",label:"合言葉",msg:"短すぎます（デモ）"}],trial:false,period:periods[2],periods};
       if(action==="start") return {result:{passphrase:pass,rows:120,submitted:30,wip:8},trial:true,period:periods[2],periods};
