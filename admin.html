@@ -162,6 +162,15 @@
   .rp-head .small{margin-left:auto}
   #poster{display:none}
   .chk div{margin:4px 0;line-height:1.5}
+  .gv-sum{background:#f6f7fb;border-radius:10px;padding:10px 12px;margin-bottom:8px;line-height:1.7;font-size:14px}
+  .gv{border-top:1px solid #e5e7eb;padding:8px 0}
+  .gv-n{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .gv-r{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}
+  .gv-i{display:flex;align-items:center;gap:5px;font-size:13px}
+  .gv-i .it{color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}
+  .gv-s.p{color:#a07a00}.gv-s.n{color:#3a3f4b}.gv-s.z{color:#9aa1ad}
+  .gv-c{font-size:13px;color:#374151;margin-top:4px;line-height:1.6}
+  .gv-c div{margin-top:2px}
   #bdLayer{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column}
   #bdLayer.hidden{display:none}
   .bd-bar{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--navy,#1e2a44);color:#fff}
@@ -538,7 +547,8 @@ function renderPerson(p){
       <div class="cfg"><span class="st ${st==="提出済"?"done":st==="入力中"?"wip":"none"}" style="font-size:12px;padding:3px 10px">${esc(st)}</span>
       ${st!=="未提出"?`<button class="btn sub" id="ulBtn" type="button">ロック解除（再開パスワードを再発行）</button>
         <button class="btn sub" id="delBtn" type="button" style="color:var(--warn)">この人の入力を削除</button>`:""}</div>
-      <div id="ulMsg" class="small" style="margin-top:6px">${st==="提出済"?"解除すると、提出した内容を下書きに戻して本人が直せるようになります。":st==="入力中"?"本人が再開パスワードを忘れたときに使います。":"まだ入力していません。"}</div></div>`;
+      ${p.status.fails?`<div class="err" style="margin-top:6px">再開パスワードの間違い：${p.status.fails}回${p.status.fails>=(p.status.failMax||5)?"（いま15分ほど入力できない状態です。「ロック解除」を押すと、すぐ入れるようになります）":`（あと${(p.status.failMax||5)-p.status.fails}回で15分止まります）`}</div>`:""}
+      <div id="ulMsg" class="small" style="margin-top:6px">${st==="提出済"?"解除すると、提出した内容を下書きに戻して本人が直せるようになります。":st==="入力中"?"本人が再開パスワードを忘れたときや、間違えて止まったときに使います。":"まだ入力していません。"}</div></div>`;
   }
 
   /* バロメーター */
@@ -555,6 +565,9 @@ function renderPerson(p){
 
   /* コメント */
   h+=`<div class="sec"><h3>評価コメント<span class="sub">${p.comments.length}件</span></h3>${commentsHtml(p)}</div>`;
+
+  /* この人がつけた評価（本人の入力画面の中身） */
+  h+=`<div class="sec" id="givenSec">${givenHtml(p)}</div>`;
 
   /* 面談 */
   h+=`<div class="sec" id="ivSec">${ivHtml(p)}</div>`;
@@ -981,6 +994,32 @@ function commentsHtml(p){
   }).join("");
 }
 
+/* この人が評価者としてつけた評価。本人が入力・送信した画面の中身をそのまま見る */
+function givenHtml(p){
+  const g=p.given||{from:"",list:[]};
+  const head=`<h3>この人がつけた評価<span class="sub">${g.from==="submitted"?`送信済み｜${esc(g.at)}`:g.from==="draft"?`一時保存中（まだ送信していません）｜${esc(g.at)}`:"未提出"}</span></h3>`;
+  if(!g.list.length) return head+`<p class="small">${g.from==="draft"?"一時保存されていますが、まだだれも評価していません。":"まだ評価を付けていません。"}</p>`;
+  const others=g.list.filter(x=>!x.self), vals=[];
+  others.forEach(x=>x.r.forEach(v=>{if(v!==null&&v!==undefined) vals.push(v)}));
+  const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+  const ownN=others.filter(x=>x.store===p.store).length, ownAll=(S.overview&&S.overview.people||[]).filter(x=>x.store===p.store&&x.name!==p.name).length;
+  const ref=p.bench&&p.bench.allOverall!=null?p.bench.allOverall:null;
+  const cN=g.list.filter(x=>x.c.some(Boolean)).length, cAll=g.list.reduce((a,x)=>a+x.c.filter(Boolean).length,0);
+  let h=head+`<div class="gv-sum">評価した人：<b>${others.length}人</b>（自店舗 ${ownN}${ownAll?"/"+ownAll:""}人・他店舗 ${others.length-ownN}人）${g.list.some(x=>x.self)?"＋自己評価":""}
+    <br>コメント：<b>${cN}人に ${cAll}件</b>
+    <br>つけた点の平均：<b>${sgn(avg)}</b>${ref!==null?`<span class="small">（全員が受けた評価の平均 ${sgn(ref)}。${avg===null?"":avg-ref>0.5?"甘めにつける傾向":avg-ref<-0.5?"辛めにつける傾向":"ほぼ平均的"}）</span>`:""}</div>`;
+  const stores=[...new Set([p.store].concat(STORES))].filter(s=>g.list.some(x=>x.store===s)).concat(g.list.some(x=>!STORES.includes(x.store))?["（名簿にない人）"]:[]);
+  h+=stores.map(s=>{
+    const rows=g.list.filter(x=>s==="（名簿にない人）"?!STORES.includes(x.store):x.store===s);
+    return `<details ${s===p.store?"open":""}><summary>${esc(s)}（${rows.length}人）${s===p.store?"<span class=\"small\">｜自店舗</span>":""}</summary>${rows.map(x=>`<div class="gv">
+      <div class="gv-n"><b>${esc(x.name)}</b><span class="small">${esc(x.role||"")}</span>${x.self?`<span class="badge ai">本人</span>`:""}</div>
+      <div class="gv-r">${x.r.map((v,i)=>`<div class="gv-i"><span class="it" style="background:${ICOLHEX[i]}">${SHORT[i]}</span><span class="gv-s ${v>0?"p":v<0?"n":"z"}">${v===null||v===undefined?"未選択":stars(v)||"－"}</span></div>`).join("")}</div>
+      ${x.c.some(Boolean)?`<div class="gv-c">${x.c.map((t,i)=>t?`<div><b style="color:${ICOLHEX[i]}">${SHORT[i]}へのコメント：</b>${esc(t)}</div>`:"").join("")}</div>`:`<div class="gv-c small">コメントなし</div>`}
+    </div>`).join("")}</details>`;
+  }).join("");
+  return h;
+}
+
 function ivHtml(p){
   const today=new Date(); const d=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
   let h=`<h3>面談記録</h3>
@@ -1123,6 +1162,8 @@ const DEMO=(()=>{
     const others=cur.filter(r=>r.by!==name);
     const part=rs=>{const x=score(rs,name);return{n:x.n,avg:x.avg,overall:x.overall}};
     return {period,name,store:st,role:roleOf(name),...sc,comments,history,analysis:a?a.a:null,analyzedAt:a?a.at:"",interviews:ivs.filter(v=>v.name===name),guidance:gds.filter(g=>g.name===name),
+      given:(()=>{const rs=resp.filter(r=>r.period===period&&r.by===name);const st0=lock[name]&&period===periods[2]?lock[name].state:"";
+        return{from:rs.length?"submitted":st0==="入力中"?"draft":"",at:rs.length?"2026/11/14 10:10":"",list:rs.map(r=>({store:storeOf(r.name),name:r.name,role:roleOf(r.name),self:r.name===name,r:r.r.slice(),c:r.c.slice()}))};})(),
       bench:bench(period,name,st),split:{own:part(others.filter(r=>r.byStore===st)),other:part(others.filter(r=>r.byStore!==st))},
       final:finals[period+"|"+name]||null,ranks:["S","A","B","C","D"],
       status:Object.assign({state:"未提出",at:""},lock[name]),isCurrent:period===periods[2]};
