@@ -868,7 +868,7 @@ function renderReport(){
   show.forEach(st=>{
     const ppl=st.people.slice().sort(RP.sort==="rank"?((a,b)=>(a.rank||999)-(b.rank||999)||a.order-b.order):((a,b)=>a.order-b.order));
     h+=`<div class="sec rp-store"><div class="rp-head"><h3>${esc(st.store)}</h3><span class="small">${esc(r.period)}｜評価のある人 ${st.count}/${st.people.length}人｜店舗平均 ${sgn(st.overall)}（${st.overall===null?"－":pts100(st.overall)+"点"}）</span></div>
-      <div class="rp-wrap"><table class="rp"><thead><tr><th>順位</th><th>氏名・役職</th><th>評価<br>人数</th>${SHORT.map(x=>`<th>${x}</th>`).join("")}<th>総合<br>（100点）</th><th>自己<br>評価</th><th>最終<br>評価</th><th>今回賞与<br>${esc(BL.cur||"")}</th><th>前回比<br>${esc(BL.prev?"（"+BL.prev+"）":"")}</th><th class="w">AIの評価（強み・課題）</th><th class="w">今後の指導方針（AIのアドバイス）</th></tr></thead><tbody>`;
+      <div class="rp-wrap"><table class="rp"><thead><tr><th>順位</th><th>氏名・役職</th><th>評価<br>人数</th>${SHORT.map(x=>`<th>${x}</th>`).join("")}<th>総合<br>（100点）</th><th>自己<br>評価</th><th>最終<br>評価</th><th>今回賞与<br>${esc(BL.cur||"")}</th><th>前年同期比<br>${esc(BL.yoy?"（"+BL.yoy+"）":"")}</th><th class="w">AIの評価（強み・課題）</th><th class="w">今後の指導方針（AIのアドバイス）</th></tr></thead><tbody>`;
     ppl.forEach(p=>{
       const a=p.analysis, sv=p.self?avg3(p.self):null;
       const aiCell=!p.n?`<span class="small">評価なし</span>`:!a?`<span class="small">AI未分析</span>`:
@@ -889,19 +889,20 @@ function renderReport(){
   $("rpPrint").onclick=()=>window.print();
   if($("rpAI")) $("rpAI").onclick=()=>analyzeMany(todo);
 }
-/** 賞与の2列：今回の金額／前回からの増減（額・率）と前回・前年同期の金額 */
+/** 賞与の2列：今回の金額／前年同期（夏は前年の夏、冬は前年の冬）からの増減（額・率）。
+   夏と冬で支給額の水準が違うので、直前の回（冬なら同じ年の夏）とは比べない。*/
 const yen=v=>v===null||v===undefined?"":Math.round(v).toLocaleString("ja-JP")+"円";
 function bonusCells(b,BL){
   if(!b) return `<td class="num"><span class="small">－</span></td><td class="num"><span class="small">－</span></td>`;
-  const cur=b.cur, prev=b.prev;
+  const cur=b.cur, base=b.yoy;
   const curCell=cur===null?`<span class="small">未入力</span>`:`<b>${yen(cur)}</b>`;
   let diff=`<span class="small">－</span>`;
-  if(cur!==null&&prev!==null){
-    const d=cur-prev, pc=prev?Math.round(d/prev*1000)/10:null;
+  if(cur!==null&&base!==null){
+    const d=cur-base, pc=base?Math.round(d/base*1000)/10:null;
     const col=d>0?"var(--ok)":d<0?"var(--warn)":"var(--sub)";
     diff=`<b style="color:${col}">${d>0?"+":d<0?"−":"±"}${Math.abs(d).toLocaleString("ja-JP")}円</b>${pc===null?"":`<div style="color:${col}">（${d>0?"+":""}${pc}%）</div>`}`;
   }
-  const ref=`<div class="small">前回 ${prev===null?"なし":yen(prev)}</div><div class="small">前年同期${BL.yoy?"（"+esc(BL.yoy)+"）":""} ${b.yoy===null?"なし":yen(b.yoy)}</div>`;
+  const ref=`<div class="small">前年同期${BL.yoy?"（"+esc(BL.yoy)+"）":""} ${base===null?"なし":yen(base)}</div>`;
   return `<td class="num">${curCell}</td><td class="num">${diff}${ref}</td>`;
 }
 /** AI分析を1人ずつ順番に実行（サーバーの時間制限に引っかからないよう、まとめて投げない） */
