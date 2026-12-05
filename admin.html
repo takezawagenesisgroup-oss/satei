@@ -157,6 +157,54 @@
   table.rp .tag.g{background:#fff4cc;color:#7a5c00}
   table.rp .tag.b{background:#eceef2;color:#3a3f4b}
   table.rp tr.none td{color:#9aa1ad}
+  /* 店舗別レポート（見やすい版） */
+  .rp-top{display:flex;align-items:flex-end;gap:12px;border-bottom:3px solid #e8bd2c;padding-bottom:6px;margin-bottom:10px}
+  .rp-st{font-size:22px;font-weight:800;line-height:1.2}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0 0 12px}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfcfe}
+  .kpi .lb{font-size:11px;color:var(--sub);font-weight:700;margin-bottom:2px}
+  .kpi .v{font-size:28px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .kpi .v.sm{font-size:20px}
+  .kpi .v small,.sc-n small{font-size:12px;font-weight:700;color:var(--sub);margin-left:2px}
+  .sbar{position:relative;height:9px;background:#eceef2;border-radius:5px;margin:4px 0 2px;min-width:90px}
+  .sbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+  .sbar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1e2a44;margin-left:-1px}
+  .sbar.w{min-width:200px}
+  .sc-n{font-size:22px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+  .ib{display:flex;align-items:center;gap:6px;font-size:11px;margin:2px 0}
+  .ib-l{width:3.2em;color:var(--sub);flex:none}
+  .ib-t{position:relative;flex:1;min-width:70px;height:8px;background:#eceef2;border-radius:4px}
+  .ib-t::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#9aa1ad}
+  .ib-t i{position:absolute;top:0;bottom:0;border-radius:4px}
+  .ib-t i.p{background:#e0b21c}.ib-t i.m{background:#6b7180}
+  .ib-t em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1e2a44;margin-left:-1px}
+  .ib-v{width:3.4em;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;flex:none}
+  .chip{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin:2px 0;white-space:nowrap}
+  .chip.up{background:#e3f3e7;color:#1f7a3a}.chip.dn{background:#fde8e6;color:#b3261e}.chip.eq{background:#eceef2;color:#5b6270}
+  .chip.hi{background:#fff4cc;color:#7a5c00}.chip.lo{background:#e6eefb;color:#2f5aa8}
+  .rkb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:8px;color:#fff;font-weight:800;font-size:16px}
+  .rk-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .rk-c{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:13px}
+  .rk-c .rkb{min-width:24px;height:24px;font-size:13px}
+  .md{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#eceef2;color:#3a3f4b;font-weight:800;font-size:13px}
+  .md.m1{background:#d4a514;color:#fff}.md.m2{background:#a7adb8;color:#fff}.md.m3{background:#b87a3d;color:#fff}
+  table.rv{min-width:1100px}
+  table.rv th,table.rv td{border:0;border-bottom:1px solid var(--line);padding:8px 8px;vertical-align:middle}
+  table.rv thead th{background:#1e2a44;color:#fff;font-size:11px}
+  table.rv .th-s{display:block;font-weight:400;font-size:10px;opacity:.8}
+  table.rv tbody tr:nth-child(even) td{background:#fafbfd}
+  table.rv td.c{text-align:center}
+  table.rv td.nm{min-width:120px}
+  table.rv td.nm b{white-space:nowrap}
+  table.rv td.sc{min-width:130px}
+  table.rv td.it{min-width:170px}
+  table.rv td.bn{min-width:130px;white-space:nowrap}
+  .bn-v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+  .fin-n{font-size:10px;color:var(--sub);margin-top:3px;max-width:120px;text-align:left}
+  .ai-ov{font-size:11.5px;margin-bottom:3px}
+  .ai-l{font-size:11px;margin:1px 0}
+  .adv-l{margin:0;padding-left:18px;font-size:11px}
+  .rp-sum table.rv{min-width:0}
   .rp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 6px}
   .rp-head h3{margin:0;font-size:15px}
   .rp-head .small{margin-left:auto}
@@ -202,6 +250,13 @@
     .rep .rp-store + .rp-store{break-before:page}
     .rep .rp-wrap{overflow:visible}
     table.rp{min-width:0;font-size:9.5px}
+    table.rv{min-width:0}
+    table.rv thead th{background:#1e2a44!important;color:#fff!important}
+    .kpis{grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}
+    .kpi{padding:6px 8px}.kpi .v{font-size:20px}.kpi .v.sm{font-size:15px}
+    .sc-n{font-size:16px}.rkb{min-width:22px;height:22px;font-size:12px}.md{width:22px;height:22px;font-size:11px}
+    table.rv th,table.rv td{padding:4px 5px}
+    .rep .rp-sum + .rp-store{break-before:page}
     table.rp tr{break-inside:avoid}
     table.rp thead{display:table-header-group}
     /* 掲示用ポスター（「ポスターを印刷」のときだけ） */
@@ -864,21 +919,27 @@ function renderReport(){
     ${r.bonus&&r.bonus.unmatched&&r.bonus.unmatched.length?`<div class="small" style="color:var(--warn);margin-bottom:6px">賞与ダッシュボードに名前が見つからない人（${r.bonus.unmatched.length}人）：${r.bonus.unmatched.map(esc).join("、")}<br>ダッシュボードの名前と名簿の名前の字を同じにすると、賞与額が出ます。</div>`:""}
     ${todo.length?`<div class="rp-bar"><button class="btn sub" id="rpAI" type="button">AI分析がまだの ${todo.length}人 をまとめて分析</button><span class="small" id="rpAIMsg">1人20〜30秒ほどかかります。会議の前に済ませておくと、全員の欄が埋まります。</span></div>`:`<div class="small" style="margin-bottom:8px">評価のある人は全員AI分析済みです。</div>`}
   </div>`;
+  // 全社の平均（店舗の比較の基準）
+  const allP=[].concat(...r.stores.map(x=>x.people)).filter(p=>p.overall!==null);
+  const mean=(a,f)=>a.length?a.reduce((t,x)=>t+f(x),0)/a.length:null;
+  const allAvg=mean(allP,p=>p.overall), allItem=[0,1,2].map(i=>mean(allP.filter(p=>p.avg[i]!==null),p=>p.avg[i]));
   h+=`<div class="rep">`;
+  if(RP.store==="all") h+=rpSummary(r,BL,allAvg);
   show.forEach(st=>{
     const ppl=st.people.slice().sort(RP.sort==="rank"?((a,b)=>(a.rank||999)-(b.rank||999)||a.order-b.order):((a,b)=>a.order-b.order));
-    h+=`<div class="sec rp-store"><div class="rp-head"><h3>${esc(st.store)}</h3><span class="small">${esc(r.period)}｜評価のある人 ${st.count}/${st.people.length}人｜店舗平均 ${sgn(st.overall)}（${st.overall===null?"－":pts100(st.overall)+"点"}）</span></div>
-      <div class="rp-wrap"><table class="rp"><thead><tr><th>順位</th><th>氏名・役職</th><th>評価<br>人数</th>${SHORT.map(x=>`<th>${x}</th>`).join("")}<th>総合<br>（100点）</th><th>自己<br>評価</th><th>最終<br>評価</th><th>今回賞与<br>${esc(BL.cur||"")}</th><th>前年同期比<br>${esc(BL.yoy?"（"+BL.yoy+"）":"")}</th><th class="w">AIの評価（強み・課題）</th><th class="w">今後の指導方針（AIのアドバイス）</th></tr></thead><tbody>`;
+    h+=`<div class="sec rp-store">${rpStoreHead(st,r,BL,allAvg,allItem)}
+      <div class="rp-wrap"><table class="rp rv"><thead><tr><th>順位</th><th>氏名・役職</th><th>総合（100点）<span class="th-s">｜は店舗平均</span></th><th>3項目<span class="th-s">（−3〜+3）</span></th><th>自己評価</th><th>最終<br>評価</th><th>賞与 ${esc(BL.cur||"")}<span class="th-s">前年同期${esc(BL.yoy?"（"+BL.yoy+"）":"")}と比較</span></th><th class="w">AIの見立て</th><th class="w">今後の指導方針（AI）</th></tr></thead><tbody>`;
     ppl.forEach(p=>{
-      const a=p.analysis, sv=p.self?avg3(p.self):null;
+      const a=p.analysis;
       const aiCell=!p.n?`<span class="small">評価なし</span>`:!a?`<span class="small">AI未分析</span>`:
-        `${esc(a.overall)}${a.good.length?`<div style="margin-top:4px">${a.good.slice(0,2).map(x=>`<div><span class="tag g">強み</span>${esc(x)}</div>`).join("")}</div>`:""}${a.bad.length?`<div style="margin-top:2px">${a.bad.slice(0,2).map(x=>`<div><span class="tag b">課題</span>${esc(x)}</div>`).join("")}</div>`:""}`;
-      const advCell=!a?"":`<ul>${a.advice.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
-      const fin=p.final?`<b>${esc(p.final.rank)}</b>${p.final.note?`<div class="small">${esc(p.final.note)}</div>`:""}`:`<span class="small">－</span>`;
-      h+=`<tr class="${p.n?"":"none"}"><td class="num">${p.rank?p.rank+"位":"－"}</td><td class="nm"><b>${esc(p.name)}</b><div class="small">${esc(p.role||"")}</div></td>
-        <td class="num">${p.n}人</td>${[0,1,2].map(i=>`<td class="num">${sgn(p.avg[i])}</td>`).join("")}
-        <td class="num"><b>${sgn(p.overall)}</b><div class="small">${p.overall===null?"":pts100(p.overall)+"点"}</div></td>
-        <td class="num">${sv===null?"－":sgn(sv)}</td><td>${fin}</td>${bonusCells(p.bonus,BL)}<td class="ai">${aiCell}</td><td class="adv">${advCell}</td></tr>`;
+        `<div class="ai-ov">${esc(a.overall)}</div>${a.good.slice(0,2).map(x=>`<div class="ai-l"><span class="tag g">強み</span>${esc(x)}</div>`).join("")}${a.bad.slice(0,2).map(x=>`<div class="ai-l"><span class="tag b">課題</span>${esc(x)}</div>`).join("")}`;
+      const advCell=!a?"":`<ol class="adv-l">${a.advice.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
+      const fin=p.final?`${rankBadge(p.final.rank)}${p.final.note?`<div class="fin-n">${esc(p.final.note)}</div>`:""}`:`<span class="small">未記入</span>`;
+      h+=`<tr class="${p.n?"":"none"}"><td class="c">${medal(p.rank)}</td>
+        <td class="nm"><b>${esc(p.name)}</b><div class="small">${esc(p.role||"")}｜${p.n}人が評価</div></td>
+        <td class="sc">${scoreCell(p.overall,st.overall)}</td>
+        <td class="it">${p.n?[0,1,2].map(i=>itemBar(SHORT[i],p.avg[i])).join(""):`<span class="small">－</span>`}</td>
+        <td class="c">${selfChip(p)}</td><td class="c">${fin}</td>${bonusCell(p.bonus,BL)}<td class="ai">${aiCell}</td><td class="adv">${advCell}</td></tr>`;
     });
     h+=`</tbody></table></div></div>`;
   });
@@ -886,24 +947,107 @@ function renderReport(){
   $("app").innerHTML=h;
   $("rpStore").onchange=()=>{RP.store=$("rpStore").value; renderReport();};
   $("rpSort").onchange=()=>{RP.sort=$("rpSort").value; renderReport();};
-  $("rpPrint").onclick=()=>window.print();
+  $("rpPrint").onclick=()=>{rpLand(true); window.print();};
   if($("rpAI")) $("rpAI").onclick=()=>analyzeMany(todo);
 }
-/** 賞与の2列：今回の金額／前年同期（夏は前年の夏、冬は前年の冬）からの増減（額・率）。
-   夏と冬で支給額の水準が違うので、直前の回（冬なら同じ年の夏）とは比べない。*/
 const yen=v=>v===null||v===undefined?"":Math.round(v).toLocaleString("ja-JP")+"円";
-function bonusCells(b,BL){
-  if(!b) return `<td class="num"><span class="small">－</span></td><td class="num"><span class="small">－</span></td>`;
+/* 店舗別レポートを印刷するときは、ページ全体を A4 横にする（縦の幅で組まれて右が余るのを防ぐ） */
+function rpLand(on){
+  let el=document.getElementById("rpLandCss");
+  if(on&&!el){ el=document.createElement("style"); el.id="rpLandCss"; el.textContent="@page{size:A4 landscape;margin:8mm}"; document.head.appendChild(el); }
+  if(!on&&el) el.remove();
+}
+window.addEventListener("beforeprint",()=>rpLand(S.person==="__report"));
+window.addEventListener("afterprint",()=>rpLand(false));
+/* ---------- 店舗別レポートの見た目の部品 ---------- */
+// 100点換算の色（低い=灰、高い=金）。入力画面・一覧のバーと同じ考え方
+const ptsCol=v=>v===null?"#c7ccd6":v>=70?"#c99a06":v>=60?"#e0b21c":v>=50?"#ecd27c":v>=40?"#aeb3bd":"#6b7180";
+// 数字の色（薄い色のままだと読みにくいので濃くする）
+const ptsTxt=v=>v===null?"#9aa1ad":v>=50&&v<60?"#a07a00":v>=40&&v<50?"#6b7180":ptsCol(v);
+function scoreCell(ov,avg){
+  if(ov===null) return `<span class="small">評価なし</span>`;
+  const v=pts100(ov), m=avg===null?null:pts100(avg);
+  return `<div class="sc-n" style="color:${ptsTxt(v)}">${v}<small>点</small></div>
+    <div class="sbar"><i style="width:${v}%;background:${ptsCol(v)}"></i>${m===null?"":`<em style="left:${m}%"></em>`}</div>
+    <div class="small">${m===null?"":(v-m>=0?"店舗平均より +"+(v-m):"店舗平均より −"+(m-v))}</div>`;
+}
+// −3〜+3 を真ん中から左右に伸ばす棒（プラスは金、マイナスは灰）
+function itemBar(lb,v){
+  const w=v===null?0:Math.min(Math.abs(v)/3,1)*50;
+  return `<div class="ib"><span class="ib-l">${lb}</span><span class="ib-t"><i class="${v>=0?"p":"m"}" style="width:${w}%;${v>=0?"left:50%":"right:50%"}"></i></span><span class="ib-v">${v===null?"－":sgn(v)}</span></div>`;
+}
+function selfChip(p){
+  if(!p.self) return `<span class="small">なし</span>`;
+  const sv=avg3(p.self); if(p.overall===null) return `<span class="small">${sgn(sv)}</span>`;
+  const d=sv-p.overall;
+  const t=d>0.5?["高め","hi"]:d<-0.5?["低め","lo"]:["ほぼ一致","eq"];
+  return `<span class="chip ${t[1]}">自己評価が${t[0]}</span><div class="small">本人 ${sgn(sv)}／周り ${sgn(p.overall)}</div>`;
+}
+const RKC={S:"#c99a06",A:"#e8bd2c",B:"#8f96a3",C:"#6b7180",D:"#3a3f4b"};
+const rankBadge=r=>`<span class="rkb" style="background:${RKC[r]||"#8f96a3"}">${esc(r)}</span>`;
+const medal=n=>!n?`<span class="small">－</span>`:`<span class="md ${n<=3?"m"+n:""}">${n}</span>`;
+/** 賞与：今回の金額と、前年同期（夏は前年の夏、冬は前年の冬）からの増減。
+   夏と冬で支給額の水準が違うので、直前の回（冬なら同じ年の夏）とは比べない */
+function bonusCell(b,BL){
+  if(!b) return `<td class="bn"><span class="small">－</span></td>`;
   const cur=b.cur, base=b.yoy;
-  const curCell=cur===null?`<span class="small">未入力</span>`:`<b>${yen(cur)}</b>`;
-  let diff=`<span class="small">－</span>`;
+  let h=cur===null?`<span class="small">未入力</span>`:`<div class="bn-v">${yen(cur)}</div>`;
   if(cur!==null&&base!==null){
     const d=cur-base, pc=base?Math.round(d/base*1000)/10:null;
-    const col=d>0?"var(--ok)":d<0?"var(--warn)":"var(--sub)";
-    diff=`<b style="color:${col}">${d>0?"+":d<0?"−":"±"}${Math.abs(d).toLocaleString("ja-JP")}円</b>${pc===null?"":`<div style="color:${col}">（${d>0?"+":""}${pc}%）</div>`}`;
+    const k=d>0?"up":d<0?"dn":"eq";
+    h+=`<span class="chip ${k}">${d>0?"▲":d<0?"▼":"±"} ${Math.abs(d).toLocaleString("ja-JP")}円${pc===null?"":`（${d>0?"+":d<0?"−":""}${Math.abs(pc)}%）`}</span>`;
   }
-  const ref=`<div class="small">前年同期${BL.yoy?"（"+esc(BL.yoy)+"）":""} ${base===null?"なし":yen(base)}</div>`;
-  return `<td class="num">${curCell}</td><td class="num">${diff}${ref}</td>`;
+  h+=`<div class="small">前年同期 ${base===null?"なし":yen(base)}</div>`;
+  return `<td class="bn">${h}</td>`;
+}
+function bonusSum(ppl){
+  let cur=0,base=0,both=0,n=0;
+  ppl.forEach(p=>{const b=p.bonus; if(!b||b.cur===null) return; cur+=b.cur; n++; if(b.yoy!==null){both+=b.cur; base+=b.yoy;}});
+  return {cur,n,both,base};
+}
+function bonusChip(bs){
+  if(!bs.base) return "";
+  const d=bs.both-bs.base, pc=Math.round(d/bs.base*1000)/10;
+  return `<span class="chip ${d>0?"up":d<0?"dn":"eq"}">${d>0?"▲":d<0?"▼":"±"} ${Math.abs(pc)}%</span>`;
+}
+/** 店舗の見出し：大きな数字のカード（店舗平均・3項目・提出・最終評価・賞与） */
+function rpStoreHead(st,r,BL,allAvg,allItem){
+  const m=st.overall===null?null:pts100(st.overall), a=allAvg===null?null:pts100(allAvg);
+  const ranks={}; st.people.forEach(p=>{if(p.final)ranks[p.final.rank]=(ranks[p.final.rank]||0)+1;});
+  const fin=Object.keys(RKC).filter(k=>ranks[k]).map(k=>`<span class="rk-c">${rankBadge(k)}${ranks[k]}人</span>`).join("");
+  const left=st.people.filter(p=>!p.final).length;
+  const bs=bonusSum(st.people);
+  return `<div class="rp-top"><div><div class="rp-st">${esc(st.store)}</div><div class="small">${esc(r.period)}｜店舗別レポート</div></div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="lb">店舗平均（100点換算）</div><div class="v" style="color:${ptsTxt(m)}">${m===null?"－":m}<small>点</small></div>
+      <div class="sbar"><i style="width:${m||0}%;background:${ptsCol(m)}"></i>${a===null?"":`<em style="left:${a}%"></em>`}</div><div class="small">｜は全社平均 ${a===null?"－":a+"点"}</div></div>
+    <div class="kpi"><div class="lb">3項目の店舗平均<span class="small">（｜は全社）</span></div>${[0,1,2].map(i=>itemBarRef(SHORT[i],st.avg[i],allItem[i])).join("")}</div>
+    <div class="kpi"><div class="lb">評価のある人</div><div class="v">${st.count}<small>／${st.people.length}人</small></div>
+      <div class="sbar"><i style="width:${st.people.length?st.count/st.people.length*100:0}%;background:#4a8a5a"></i></div></div>
+    <div class="kpi"><div class="lb">最終評価</div><div class="rk-row">${fin||`<span class="small">まだありません</span>`}</div>${left?`<div class="small">未記入 ${left}人</div>`:""}</div>
+    <div class="kpi"><div class="lb">賞与合計 ${esc(BL.cur||"")}</div><div class="v sm">${bs.n?yen(bs.cur):"－"}</div>${bonusChip(bs)}<div class="small">${bs.base?"前年同期（"+esc(BL.yoy||"")+"）"+yen(bs.base)+"と比較（両方ある人のみ）":"前年同期の金額なし"}</div></div>
+  </div>`;
+}
+function itemBarRef(lb,v,ref){
+  const w=v===null?0:Math.min(Math.abs(v)/3,1)*50, rp=ref===null?null:50+Math.max(-1,Math.min(1,ref/3))*50;
+  return `<div class="ib"><span class="ib-l">${lb}</span><span class="ib-t"><i class="${v>=0?"p":"m"}" style="width:${w}%;${v>=0?"left:50%":"right:50%"}"></i>${rp===null?"":`<em style="left:${rp}%"></em>`}</span><span class="ib-v">${v===null?"－":sgn(v)}</span></div>`;
+}
+/** 全店舗のときの1枚目：店舗の比較 */
+function rpSummary(r,BL,allAvg){
+  const a=allAvg===null?null:pts100(allAvg);
+  const all=bonusSum([].concat(...r.stores.map(x=>x.people)));
+  const rows=r.stores.map(st=>{const m=st.overall===null?null:pts100(st.overall), bs=bonusSum(st.people);
+    return `<tr><td class="nm"><b>${esc(st.store)}</b><div class="small">評価のある人 ${st.count}/${st.people.length}人</div></td>
+      <td class="sc">${m===null?`<span class="small">－</span>`:`<div class="sc-n" style="color:${ptsTxt(m)}">${m}<small>点</small></div><div class="sbar w"><i style="width:${m}%;background:${ptsCol(m)}"></i>${a===null?"":`<em style="left:${a}%"></em>`}</div>`}</td>
+      <td class="it">${[0,1,2].map(i=>itemBar(SHORT[i],st.avg[i])).join("")}</td>
+      <td class="bn"><div class="bn-v">${bs.n?yen(bs.cur):"－"}</div>${bonusChip(bs)}</td></tr>`;}).join("");
+  return `<div class="sec rp-store rp-sum"><div class="rp-top"><div><div class="rp-st">全店舗のまとめ</div><div class="small">${esc(r.period)}｜店舗別レポート</div></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="lb">全社平均（100点換算）</div><div class="v">${a===null?"－":a}<small>点</small></div></div>
+      <div class="kpi"><div class="lb">評価のある人</div><div class="v">${r.stores.reduce((t,x)=>t+x.count,0)}<small>／${r.stores.reduce((t,x)=>t+x.people.length,0)}人</small></div></div>
+      <div class="kpi"><div class="lb">賞与合計 ${esc(BL.cur||"")}</div><div class="v sm">${all.n?yen(all.cur):"－"}</div>${bonusChip(all)}<div class="small">${all.base?"前年同期（"+esc(BL.yoy||"")+"）"+yen(all.base)+"と比較":"前年同期の金額なし"}</div></div>
+    </div>
+    <table class="rp rv"><thead><tr><th>店舗</th><th>店舗平均（100点）<span class="th-s">｜は全社平均</span></th><th>3項目の平均</th><th>賞与合計<span class="th-s">前年同期比</span></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 /** AI分析を1人ずつ順番に実行（サーバーの時間制限に引っかからないよう、まとめて投げない） */
 function analyzeMany(names){
