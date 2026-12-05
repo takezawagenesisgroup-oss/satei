@@ -181,6 +181,7 @@
   .ib-v{width:3.4em;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;flex:none}
   .chip{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin:2px 0;white-space:nowrap}
   .chip.up{background:#e3f3e7;color:#1f7a3a}.chip.dn{background:#fde8e6;color:#b3261e}.chip.eq{background:#eceef2;color:#5b6270}
+  .kpi .pos{color:#1f7a3a;font-size:15px}.kpi .neg{color:#b3261e;font-size:15px}
   .chip.hi{background:#fff4cc;color:#7a5c00}.chip.lo{background:#e6eefb;color:#2f5aa8}
   .rkb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:8px;color:#fff;font-weight:800;font-size:16px}
   .rk-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
@@ -1000,15 +1001,30 @@ function bonusCell(b,BL){
   h+=`<div class="small">前年同期 ${base===null?"なし":yen(base)}</div>`;
   return `<td class="bn">${h}</td>`;
 }
+/** 賞与の合計。前年同期との比較は「継続者」だけで行う：
+   前年同期も今回も賞与があり（0円より多い）、今回の査定で評価を受けている人。
+   新人（前年同期に賞与がない人）や今回評価のない人を入れると、人数の増減で合計が動いてしまうため */
 function bonusSum(ppl){
-  let cur=0,base=0,both=0,n=0;
-  ppl.forEach(p=>{const b=p.bonus; if(!b||b.cur===null) return; cur+=b.cur; n++; if(b.yoy!==null){both+=b.cur; base+=b.yoy;}});
-  return {cur,n,both,base};
+  let cur=0,n=0,both=0,base=0,cn=0;
+  ppl.forEach(p=>{const b=p.bonus; if(!b||b.cur===null||!(b.cur>0)) return; cur+=b.cur; n++;
+    if(b.yoy!==null&&b.yoy>0&&p.n>0){both+=b.cur; base+=b.yoy; cn++;}});
+  return {cur,n,both,base,cn,all:ppl.length};
 }
 function bonusChip(bs){
   if(!bs.base) return "";
   const d=bs.both-bs.base, pc=Math.round(d/bs.base*1000)/10;
   return `<span class="chip ${d>0?"up":d<0?"dn":"eq"}">${d>0?"▲":d<0?"▼":"±"} ${Math.abs(pc)}%</span>`;
+}
+/** 継続者の比較カード（前年同期比）と、全体の合計（参考） */
+function bonusKpi(bs,BL){
+  const yoy=esc(BL.yoy||"前年同期");
+  if(!bs.cn) return `<div class="kpi"><div class="lb">継続者の賞与 前年同期比</div><div class="v sm">－</div><div class="small">前年同期（${yoy}）と今回の両方がある人がいません</div>${bs.n?`<div class="small">参考：今回の全体合計 ${yen(bs.cur)}（${bs.n}人）</div>`:""}</div>`;
+  const d=bs.both-bs.base;
+  return `<div class="kpi"><div class="lb">継続者の賞与 前年同期比<span class="small">（${yoy}と比較）</span></div>
+    <div class="v sm">${bonusChip(bs)} <span class="${d>=0?"pos":"neg"}">${d>=0?"+":"−"}${Math.abs(d).toLocaleString("ja-JP")}円</span></div>
+    <div class="small">有効数 <b>${bs.cn}人</b>（前年も今回も賞与・評価がある人。新人などは除く）</div>
+    <div class="small">${yoy} ${yen(bs.base)} → 今回 ${yen(bs.both)}</div>
+    <div class="small" style="opacity:.75">参考：今回の全体合計 ${yen(bs.cur)}（${bs.n}人）</div></div>`;
 }
 /** 店舗の見出し：大きな数字のカード（店舗平均・3項目・提出・最終評価・賞与） */
 function rpStoreHead(st,r,BL,allAvg,allItem){
@@ -1025,7 +1041,7 @@ function rpStoreHead(st,r,BL,allAvg,allItem){
     <div class="kpi"><div class="lb">評価のある人</div><div class="v">${st.count}<small>／${st.people.length}人</small></div>
       <div class="sbar"><i style="width:${st.people.length?st.count/st.people.length*100:0}%;background:#4a8a5a"></i></div></div>
     <div class="kpi"><div class="lb">最終評価</div><div class="rk-row">${fin||`<span class="small">まだありません</span>`}</div>${left?`<div class="small">未記入 ${left}人</div>`:""}</div>
-    <div class="kpi"><div class="lb">賞与合計 ${esc(BL.cur||"")}</div><div class="v sm">${bs.n?yen(bs.cur):"－"}</div>${bonusChip(bs)}<div class="small">${bs.base?"前年同期（"+esc(BL.yoy||"")+"）"+yen(bs.base)+"と比較（両方ある人のみ）":"前年同期の金額なし"}</div></div>
+    ${bonusKpi(bs,BL)}
   </div>`;
 }
 function itemBarRef(lb,v,ref){
@@ -1040,14 +1056,15 @@ function rpSummary(r,BL,allAvg){
     return `<tr><td class="nm"><b>${esc(st.store)}</b><div class="small">評価のある人 ${st.count}/${st.people.length}人</div></td>
       <td class="sc">${m===null?`<span class="small">－</span>`:`<div class="sc-n" style="color:${ptsTxt(m)}">${m}<small>点</small></div><div class="sbar w"><i style="width:${m}%;background:${ptsCol(m)}"></i>${a===null?"":`<em style="left:${a}%"></em>`}</div>`}</td>
       <td class="it">${[0,1,2].map(i=>itemBar(SHORT[i],st.avg[i])).join("")}</td>
-      <td class="bn"><div class="bn-v">${bs.n?yen(bs.cur):"－"}</div>${bonusChip(bs)}</td></tr>`;}).join("");
+      <td class="bn">${bs.cn?`${bonusChip(bs)}<div class="small">有効数 ${bs.cn}人</div><div class="small">${yen(bs.base)} → ${yen(bs.both)}</div>`:`<span class="small">比較できる人なし</span>`}</td>
+      <td class="bn"><div class="bn-v">${bs.n?yen(bs.cur):"－"}</div><div class="small">${bs.n}人</div></td></tr>`;}).join("");
   return `<div class="sec rp-store rp-sum"><div class="rp-top"><div><div class="rp-st">全店舗のまとめ</div><div class="small">${esc(r.period)}｜店舗別レポート</div></div></div>
     <div class="kpis">
       <div class="kpi"><div class="lb">全社平均（100点換算）</div><div class="v">${a===null?"－":a}<small>点</small></div></div>
       <div class="kpi"><div class="lb">評価のある人</div><div class="v">${r.stores.reduce((t,x)=>t+x.count,0)}<small>／${r.stores.reduce((t,x)=>t+x.people.length,0)}人</small></div></div>
-      <div class="kpi"><div class="lb">賞与合計 ${esc(BL.cur||"")}</div><div class="v sm">${all.n?yen(all.cur):"－"}</div>${bonusChip(all)}<div class="small">${all.base?"前年同期（"+esc(BL.yoy||"")+"）"+yen(all.base)+"と比較":"前年同期の金額なし"}</div></div>
+      ${bonusKpi(all,BL)}
     </div>
-    <table class="rp rv"><thead><tr><th>店舗</th><th>店舗平均（100点）<span class="th-s">｜は全社平均</span></th><th>3項目の平均</th><th>賞与合計<span class="th-s">前年同期比</span></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <table class="rp rv"><thead><tr><th>店舗</th><th>店舗平均（100点）<span class="th-s">｜は全社平均</span></th><th>3項目の平均</th><th>継続者の賞与 前年同期比<span class="th-s">${esc(BL.yoy||"")}と比較・新人などは除く</span></th><th>今回の賞与合計<span class="th-s">参考（全員）</span></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 /** AI分析を1人ずつ順番に実行（サーバーの時間制限に引っかからないよう、まとめて投げない） */
 function analyzeMany(names){
@@ -1496,7 +1513,7 @@ const DEMO=(()=>{
         return{name:m.name,role:m.role,order:i+1,n:p.n,avg:p.avg,overall:p.overall,self:p.self,rank:p.n?p.bench.rank:null,
           final:f?{rank:f.rank,note:f.note}:null,analysis:a?{overall:a.a.overall,good:a.a.good.map(g=>g.point),bad:a.a.bad.map(g=>g.point),advice:a.a.advice}:null,
           bonus:i===members[st].length-1?null:(()=>{const base=/店長|部長/.test(m.role)?320000:/副店長|主任/.test(m.role)?200000:/リーダー/.test(m.role)?120000:60000;
-            const prev=base+((i*7919)%5)*5000, cur=i%4===3?null:prev+(((i*31)%7)-2)*5000;return{cur,prev,yoy:prev-10000};})()};});
+            const prev=base+((i*7919)%5)*5000, cur=i%4===3?null:prev+(((i*31)%7)-2)*5000;return i%6===5?{cur:cur===null?120000:cur,prev:null,yoy:null}:{cur,prev,yoy:prev-10000};})()};});
       const sc=ppl.filter(p=>p.n), mean=f=>sc.length?r2(sc.reduce((x,p)=>x+f(p),0)/sc.length):null;
       return{store:st,count:sc.length,avg:[0,1,2].map(i=>mean(p=>p.avg[i])),overall:mean(p=>p.overall),people:ppl};}),
       bonus:{labels:{cur:"2026冬",prev:"2026夏",yoy:"2025冬"},error:"",unmatched:STORES.map(st=>members[st][members[st].length-1].name)}}),
