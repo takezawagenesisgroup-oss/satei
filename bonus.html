@@ -337,6 +337,13 @@
       font-family: inherit;
     }
     .print-page { page-break-after: always; break-after: page; }
+    .soumu-store { font-size: 16px; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #000; break-after: avoid; page-break-after: avoid; }
+    .soumu-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .soumu-table th { text-align: left; border-bottom: 1px solid #000; padding: 5px 8px; font-weight: 700; }
+    .soumu-table td { padding: 5px 8px; border-bottom: 1px solid #ccc; }
+    .soumu-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .soumu-table .amt { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .soumu-table th:nth-child(1) { width: 40%; } .soumu-table th:nth-child(2) { width: 30%; }
     .print-page:last-child { page-break-after: auto; break-after: auto; }
     .print-title { font-size: 26px; margin: 0 0 4px; }
     .print-sub { font-size: 15px; color: var(--text-2); margin: 0 0 14px; }
@@ -386,6 +393,7 @@
     <div class="compare-note" id="compareNote" style="align-self:center;"></div>
     <div class="btn-row">
       <button id="btnPrintReport" class="primary">会議用PDFを出力</button>
+      <button id="btnPrintSoumu" class="primary">総務用PDFを出力</button>
       <button id="btnCsv">CSVをダウンロード</button>
       <button id="btnLoadCsv">CSVを読み込む</button>
       <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;">
@@ -1680,6 +1688,44 @@ function buildPrintReport(){
 
   document.getElementById('printReport').innerHTML = page1 + page2 + page3 + personPages;
 }
+
+// ---------- 総務用PDF（決まった金額を総務に渡す用） ----------
+// 氏名・役職・今回の金額だけ。差額・上昇率・前年比などは入れない。A4縦。
+function buildSoumuReport(){
+  const stats = computeAll();
+  const genAt = new Date().toLocaleString('ja-JP');
+  const stores = APP_DATA.storeOrder.map(store => {
+    const rows = stats.perPerson
+      .filter(r => r.person.store === store)
+      .sort((a,b) => {
+        const d = roleRank(a.person.role) - roleRank(b.person.role);
+        return d !== 0 ? d : a.person.name.localeCompare(b.person.name, 'ja');
+      });
+    if(!rows.length) return '';
+    const trs = rows.map(r => `<tr><td>${escH(r.person.name)}</td><td>${escH(r.person.role||'')}</td><td class="amt">${r.input===null?'未入力':fmtYen(r.input)}</td></tr>`).join('');
+    return `<h3 class="soumu-store">${escH(store)}</h3>
+      <table class="soumu-table"><thead><tr><th>氏名</th><th>役職</th><th class="amt">支給額</th></tr></thead><tbody>${trs}</tbody></table>`;
+  }).join('');
+  document.getElementById('printReport').innerHTML = `
+    <section class="soumu-page">
+      <h2 class="print-title">賞与支給額一覧（${escH(currentPeriod)}）</h2>
+      <p class="print-sub">出力日時: ${genAt}</p>
+      ${stores}
+    </section>`;
+}
+function escH(v){ return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// 総務用は A4 縦。印刷のあいだだけ用紙の向きを上書きする
+function soumuPage(on){
+  let el = document.getElementById('soumuPageCss');
+  if(on && !el){ el = document.createElement('style'); el.id = 'soumuPageCss'; el.textContent = '@media print { @page { size: A4 portrait; margin: 15mm; } html, body, #printReport, #printReport * { background: #fff !important; color: #000 !important; } }'; document.head.appendChild(el); }
+  if(!on && el) el.remove();
+}
+document.getElementById('btnPrintSoumu').addEventListener('click', () => {
+  buildSoumuReport();
+  soumuPage(true);
+  window.print();
+});
+window.addEventListener('afterprint', () => soumuPage(false));
 
 document.getElementById('btnPrintReport').addEventListener('click', () => {
   buildPrintReport();
