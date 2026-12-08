@@ -342,6 +342,8 @@
     .soumu-table th { text-align: left; border-bottom: 1px solid #000; padding: 5px 8px; font-weight: 700; }
     .soumu-table td { padding: 5px 8px; border-bottom: 1px solid #ccc; }
     .soumu-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .soumu-table tr.sum td { border-top: 1px solid #000; border-bottom: 0; font-weight: 700; }
+    .soumu-table tr.grand td { border-top: 2px solid #000; border-bottom: 2px solid #000; font-weight: 700; font-size: 15px; padding: 7px 8px; }
     .soumu-table .amt { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .soumu-table th:nth-child(1) { width: 40%; } .soumu-table th:nth-child(2) { width: 30%; }
     .print-page:last-child { page-break-after: auto; break-after: auto; }
@@ -1694,6 +1696,7 @@ function buildPrintReport(){
 function buildSoumuReport(){
   const stats = computeAll();
   const genAt = new Date().toLocaleString('ja-JP');
+  let grand = 0, grandN = 0; const storeSums = [];
   const stores = APP_DATA.storeOrder.map(store => {
     const rows = stats.perPerson
       .filter(r => r.person.store === store)
@@ -1702,15 +1705,23 @@ function buildSoumuReport(){
         return d !== 0 ? d : a.person.name.localeCompare(b.person.name, 'ja');
       });
     if(!rows.length) return '';
+    const sum = rows.reduce((t, r) => t + (r.input || 0), 0), cnt = rows.filter(r => r.input !== null).length;
+    grand += sum; grandN += cnt; storeSums.push([store, sum, cnt]);
     const trs = rows.map(r => `<tr><td>${escH(r.person.name)}</td><td>${escH(r.person.role||'')}</td><td class="amt">${r.input===null?'未入力':fmtYen(r.input)}</td></tr>`).join('');
     return `<h3 class="soumu-store">${escH(store)}</h3>
-      <table class="soumu-table"><thead><tr><th>氏名</th><th>役職</th><th class="amt">支給額</th></tr></thead><tbody>${trs}</tbody></table>`;
+      <table class="soumu-table"><thead><tr><th>氏名</th><th>役職</th><th class="amt">支給額</th></tr></thead><tbody>${trs}</tbody>
+      <tfoot><tr class="sum"><td colspan="2">${escH(store)} 合計（${cnt}人）</td><td class="amt">${fmtYen(sum)}</td></tr></tfoot></table>`;
   }).join('');
+  // 総合計：店舗ごとの合計の一覧と、全店舗の合計
+  const total = `<h3 class="soumu-store">総合計</h3>
+    <table class="soumu-table"><tbody>${storeSums.map(([st, v, n]) => `<tr><td colspan="2">${escH(st)}（${n}人）</td><td class="amt">${fmtYen(v)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr class="grand"><td colspan="2">総合計（${grandN}人）</td><td class="amt">${fmtYen(grand)}</td></tr></tfoot></table>`;
   document.getElementById('printReport').innerHTML = `
     <section class="soumu-page">
       <h2 class="print-title">賞与支給額一覧（${escH(currentPeriod)}）</h2>
       <p class="print-sub">出力日時: ${genAt}</p>
       ${stores}
+      ${total}
     </section>`;
 }
 function escH(v){ return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
